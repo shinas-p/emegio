@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
-import { motion } from "framer-motion";
 import {
   ArrowRight,
+  ArrowUpRight,
+  CalendarDays,
   CheckCircle2,
   Instagram,
   Mail,
@@ -20,13 +21,6 @@ import { StatsStrip } from "./components/StatsStrip";
 import { CTA } from "./components/CTA";
 import { Footer } from "./components/Footer";
 import { ScrollToTop } from "./components/motion/ScrollToTop";
-import { PageTransition } from "./components/motion/PageTransition";
-import {
-  ScrollReveal,
-  StaggerContainer,
-  StaggerItem,
-  usePrefersReducedMotion,
-} from "./components/motion/MotionUtils";
 
 const PHONE = "+91 79070 32058";
 const EMAIL = "emergioeducation@gmail.com";
@@ -63,11 +57,9 @@ function PageHero({
   return (
     <section className="page-hero">
       <div className="container">
-        <ScrollReveal direction="up" distance={18}>
-          <span className="eyebrow">{eyebrow}</span>
-          <h1>{title}</h1>
-          <p>{desc}</p>
-        </ScrollReveal>
+        <span className="eyebrow">{eyebrow}</span>
+        <h1>{title}</h1>
+        <p>{desc}</p>
       </div>
       <div className="page-hero-pattern" aria-hidden="true">
         e e e e e e e e e
@@ -84,49 +76,44 @@ function About() {
         title="Education with purpose. Learning with possibility."
         desc="EMERGIO Education brings together school tuition, language learning and innovation-focused programmes to support learners on their journey."
       />
-
       <section className="section">
         <div className="container about-grid">
-          <ScrollReveal direction="up" distance={20}>
+          <div>
             <span className="eyebrow eyebrow-green">OUR APPROACH</span>
             <h2>
               Emerge. Educate.
               <br />
               <em>Empower.</em>
             </h2>
-          </ScrollReveal>
-
-          <ScrollReveal direction="up" distance={20} delay={0.1}>
+          </div>
+          <div>
             <p className="lead">
               Our name reflects the belief that education can help every learner emerge with confidence, grow through knowledge and feel empowered to pursue their goals.
             </p>
             <p>
               Through online learning, personalised mentorship and a broad range of educational programmes, EMERGIO aims to make learning more accessible and meaningful.
             </p>
-          </ScrollReveal>
+          </div>
         </div>
       </section>
-
       <section className="mission-section">
         <div className="container mission-grid">
-          <ScrollReveal direction="up" distance={22}>
+          <div>
             <span className="eyebrow">OUR MISSION</span>
             <h2>Make learning personal, engaging and accessible.</h2>
             <p>
               To support learners through thoughtful teaching, individual guidance and opportunities to develop knowledge and skills.
             </p>
-          </ScrollReveal>
-
-          <ScrollReveal direction="up" distance={22} delay={0.12}>
+          </div>
+          <div>
             <span className="eyebrow">OUR VISION</span>
             <h2>Empower confident, curious learners.</h2>
             <p>
               To contribute to a generation of lifelong learners who are ready to grow, adapt and make a positive impact.
             </p>
-          </ScrollReveal>
+          </div>
         </div>
       </section>
-
       <CTA />
     </>
   );
@@ -228,43 +215,35 @@ function ProgramDetail({ slug }: { slug: string }) {
   return (
     <>
       <PageHero eyebrow={d.eyebrow} title={d.title} desc={d.desc} />
-
       <section className="section">
         <div className="container detail-grid">
-          <ScrollReveal direction="up" distance={20}>
+          <div>
             <span className="eyebrow eyebrow-green">WHAT YOU CAN EXPLORE</span>
             <h2>
               A learning experience built around <em>your growth.</em>
             </h2>
-          </ScrollReveal>
-
-          <StaggerContainer stagger={0.08} className="feature-list">
+          </div>
+          <div className="feature-list">
             {d.features.map((f) => (
-              <StaggerItem key={f} direction="up" distance={14}>
-                <div>
-                  <CheckCircle2 size={18} />
-                  <span>{f}</span>
-                </div>
-              </StaggerItem>
+              <div key={f}>
+                <CheckCircle2 size={16} />
+                {f}
+              </div>
             ))}
-          </StaggerContainer>
+          </div>
         </div>
       </section>
-
       {d.sections.map((s, i) => (
         <section className={`detail-band ${i % 2 ? "light" : ""}`} key={s.title}>
           <div className="container detail-band-inner">
-            <ScrollReveal direction="up" distance={16} className="detail-number">
-              0{i + 1}
-            </ScrollReveal>
-            <ScrollReveal direction="up" distance={20} delay={0.08}>
+            <span className="detail-number">0{i + 1}</span>
+            <div>
               <h2>{s.title}</h2>
               <p>{s.body}</p>
-            </ScrollReveal>
+            </div>
           </div>
         </section>
       ))}
-
       <CTA
         title="Interested in this programme?"
         text="Contact our team to ask about availability, learning options and a demo class."
@@ -276,14 +255,12 @@ function ProgramDetail({ slug }: { slug: string }) {
 function ContactForm({ demo = false }: { demo?: boolean }) {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
-  const prefersReduced = usePrefersReducedMotion();
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setStatus("");
     const form = e.currentTarget;
     const data = new FormData(form);
-
     const payload = {
       full_name: String(data.get("full_name") || "").trim(),
       email: String(data.get("email") || "").trim(),
@@ -294,12 +271,10 @@ function ContactForm({ demo = false }: { demo?: boolean }) {
       message: String(data.get("message") || "").trim(),
       consent: data.get("consent") === "on",
     };
-
     if (!payload.full_name || !payload.phone || !payload.consent) {
       setStatus("Please complete the required fields and consent.");
       return;
     }
-
     if (
       payload.full_name.length > 100 ||
       payload.phone.length > 30 ||
@@ -308,49 +283,44 @@ function ContactForm({ demo = false }: { demo?: boolean }) {
       setStatus("Please check the length of your details.");
       return;
     }
-
     if (!supabaseConfigured || !supabase) {
       setStatus(
         "The online form is not connected yet. Please contact us by WhatsApp or email."
       );
       return;
     }
-
     setBusy(true);
     const table = demo ? "demo_bookings" : "enquiries";
     const row = demo
       ? {
-          parent_name: payload.full_name,
-          student_name: String(data.get("student_name") || "").trim(),
-          email: payload.email || null,
-          phone: payload.phone,
-          country: payload.country || null,
-          grade: payload.grade || null,
-          program: payload.program || null,
-          preferred_time: String(data.get("preferred_time") || "").trim() || null,
-          consent: payload.consent,
-        }
+        parent_name: payload.full_name,
+        student_name: String(data.get("student_name") || "").trim(),
+        email: payload.email || null,
+        phone: payload.phone,
+        country: payload.country || null,
+        grade: payload.grade || null,
+        program: payload.program || null,
+        preferred_time: String(data.get("preferred_time") || "").trim() || null,
+        consent: payload.consent,
+      }
       : {
-          full_name: payload.full_name,
-          email: payload.email || null,
-          phone: payload.phone,
-          country: payload.country || null,
-          grade: payload.grade || null,
-          program: payload.program || null,
-          message: payload.message || null,
-          consent: payload.consent,
-        };
-
+        full_name: payload.full_name,
+        email: payload.email || null,
+        phone: payload.phone,
+        country: payload.country || null,
+        grade: payload.grade || null,
+        program: payload.program || null,
+        message: payload.message || null,
+        consent: payload.consent,
+      };
     const { error } = await (supabase.from(table) as any).insert(row);
     setBusy(false);
-
     if (error) {
       setStatus(
         "We couldn't submit your request right now. Please try WhatsApp or email."
       );
       return;
     }
-
     form.reset();
     setStatus(
       "Thank you! Your request has been received. The EMERGIO team can follow up with you."
@@ -369,7 +339,6 @@ function ContactForm({ demo = false }: { demo?: boolean }) {
             placeholder="Enter your name"
           />
         </label>
-
         {demo && (
           <label>
             Student name
@@ -380,16 +349,10 @@ function ContactForm({ demo = false }: { demo?: boolean }) {
             />
           </label>
         )}
-
         <label>
           Email address
-          <input
-            type="email"
-            name="email"
-            placeholder="you@example.com"
-          />
+          <input type="email" name="email" placeholder="you@example.com" />
         </label>
-
         <label>
           WhatsApp / phone number *
           <input
@@ -399,12 +362,10 @@ function ContactForm({ demo = false }: { demo?: boolean }) {
             placeholder="+ country code"
           />
         </label>
-
         <label>
           Country
           <input name="country" placeholder="Your country" />
         </label>
-
         <label>
           Grade / level
           <select name="grade" defaultValue="">
@@ -429,7 +390,6 @@ function ContactForm({ demo = false }: { demo?: boolean }) {
             ))}
           </select>
         </label>
-
         <label className="full-field">
           Interested programme
           <select name="program" defaultValue="">
@@ -441,7 +401,6 @@ function ContactForm({ demo = false }: { demo?: boolean }) {
             <option>Not sure yet</option>
           </select>
         </label>
-
         {demo && (
           <label className="full-field">
             Preferred time to contact
@@ -451,7 +410,6 @@ function ContactForm({ demo = false }: { demo?: boolean }) {
             />
           </label>
         )}
-
         {!demo && (
           <label className="full-field">
             Your message
@@ -464,29 +422,21 @@ function ContactForm({ demo = false }: { demo?: boolean }) {
           </label>
         )}
       </div>
-
       <label className="consent">
-        <input type="checkbox" name="consent" required />
-        <span>I agree that EMERGIO Education may contact me about this enquiry.</span>
+        <input type="checkbox" name="consent" required /> I agree that EMERGIO Education may contact me about this enquiry.
       </label>
-
-      <motion.button
+      <button
         className="button button-lime form-submit"
         type="submit"
         disabled={busy}
-        whileHover={prefersReduced || busy ? {} : { y: -2 }}
-        whileTap={prefersReduced || busy ? {} : { scale: 0.98 }}
       >
-        <span>{busy ? "Sending..." : demo ? "Request a demo class" : "Send enquiry"}</span>
-        <Send size={17} />
-      </motion.button>
-
+        {busy ? "Sending..." : demo ? "Request a demo class" : "Send enquiry"} <Send size={17} />
+      </button>
       {status && (
         <p className="form-status" role="status">
           {status}
         </p>
       )}
-
       {!supabaseConfigured && (
         <p className="form-note">
           Website preview mode: connect Supabase credentials to activate online submissions.
@@ -498,7 +448,6 @@ function ContactForm({ demo = false }: { demo?: boolean }) {
 
 function Contact() {
   const [tab, setTab] = useState<"enquiry" | "demo">("enquiry");
-  const prefersReduced = usePrefersReducedMotion();
 
   return (
     <>
@@ -507,105 +456,75 @@ function Contact() {
         title="Let's make learning happen."
         desc="Have a question about a programme or want to explore a demo class? Get in touch with the EMERGIO team."
       />
-
       <section className="section contact-section">
         <div className="container contact-grid">
           <div>
-            <ScrollReveal direction="up" distance={20}>
-              <span className="eyebrow eyebrow-green">CONTACT EMERGIO</span>
-              <h2>
-                Every great learning journey starts with a <em>conversation.</em>
-              </h2>
-              <p className="lead">
-                Reach out to ask about programmes, availability and learning options.
-              </p>
-            </ScrollReveal>
-
-            <StaggerContainer stagger={0.09} className="contact-methods">
-              <StaggerItem direction="up" distance={14}>
-                <a href={`tel:${PHONE.replace(/\s+/g, "")}`} className="contact-method-link">
-                  <span>
-                    <Phone />
-                  </span>
-                  <div>
-                    <small>Call / WhatsApp</small>
-                    <strong>{PHONE}</strong>
-                  </div>
-                </a>
-              </StaggerItem>
-
-              <StaggerItem direction="up" distance={14}>
-                <a href={`mailto:${EMAIL}`} className="contact-method-link">
-                  <span>
-                    <Mail />
-                  </span>
-                  <div>
-                    <small>Email us</small>
-                    <strong>{EMAIL}</strong>
-                  </div>
-                </a>
-              </StaggerItem>
-
-              <StaggerItem direction="up" distance={14}>
-                <a
-                  href={INSTA}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="contact-method-link"
-                >
-                  <span>
-                    <Instagram />
-                  </span>
-                  <div>
-                    <small>Follow us</small>
-                    <strong>@emergio_education</strong>
-                  </div>
-                </a>
-              </StaggerItem>
-            </StaggerContainer>
-
-            <motion.div
-              whileHover={prefersReduced ? {} : { y: -2 }}
-              whileTap={prefersReduced ? {} : { scale: 0.98 }}
-              style={{ display: "inline-block" }}
-            >
-              <a
-                className="button button-dark whatsapp-button"
-                href={waLink}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <MessageCircle size={18} />
-                <span>Chat on WhatsApp</span>
+            <span className="eyebrow eyebrow-green">CONTACT EMERGIO</span>
+            <h2>
+              Every great learning journey starts with a <em>conversation.</em>
+            </h2>
+            <p className="lead">
+              Reach out to ask about programmes, availability and learning options.
+            </p>
+            <div className="contact-methods">
+              <a href={`tel:${PHONE.replace(/\s+/g, "")}`}>
+                <span>
+                  <Phone />
+                </span>
+                <div>
+                  <small>Call / WhatsApp</small>
+                  <strong>{PHONE}</strong>
+                </div>
               </a>
-            </motion.div>
-          </div>
-
-          <ScrollReveal direction="left" distance={20} delay={0.15}>
-            <div className="form-card" id="demo">
-              <div className="form-tabs">
-                <button
-                  className={tab === "enquiry" ? "active" : ""}
-                  onClick={() => setTab("enquiry")}
-                  type="button"
-                >
-                  General enquiry
-                </button>
-                <button
-                  className={tab === "demo" ? "active" : ""}
-                  onClick={() => setTab("demo")}
-                  type="button"
-                >
-                  Book a demo
-                </button>
-              </div>
-
-              <h3>{tab === "demo" ? "Request a demo class" : "Send us an enquiry"}</h3>
-              <p>Share a few details and our team can get back to you.</p>
-
-              <ContactForm key={tab} demo={tab === "demo"} />
+              <a href={`mailto:${EMAIL}`}>
+                <span>
+                  <Mail />
+                </span>
+                <div>
+                  <small>Email us</small>
+                  <strong>{EMAIL}</strong>
+                </div>
+              </a>
+              <a href={INSTA} target="_blank" rel="noreferrer">
+                <span>
+                  <Instagram />
+                </span>
+                <div>
+                  <small>Follow us</small>
+                  <strong>@emergio_education</strong>
+                </div>
+              </a>
             </div>
-          </ScrollReveal>
+            <a
+              className="button button-dark whatsapp-button"
+              href={waLink}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <MessageCircle /> Chat on WhatsApp
+            </a>
+          </div>
+          <div className="form-card" id="demo">
+            <div className="form-tabs">
+              <button
+                className={tab === "enquiry" ? "active" : ""}
+                onClick={() => setTab("enquiry")}
+                type="button"
+              >
+                General enquiry
+              </button>
+              <button
+                className={tab === "demo" ? "active" : ""}
+                onClick={() => setTab("demo")}
+                type="button"
+              >
+                Book a demo
+              </button>
+            </div>
+            <h3>{tab === "demo" ? "Request a demo class" : "Send us an enquiry"}</h3>
+            <p>Share a few details and our team can get back to you.</p>
+            <ContactForm key={tab} demo={tab === "demo"} />
+          </div>
         </div>
       </section>
     </>
@@ -622,20 +541,18 @@ function Legal({ terms = false }: { terms?: boolean }) {
       />
       <section className="section">
         <div className="container legal-copy">
-          <ScrollReveal direction="up" distance={20}>
-            <h2>{terms ? "Website use" : "Your information"}</h2>
-            <p>
-              {terms
-                ? "Website content is provided for general information about EMERGIO Education and its programmes. Programme availability, schedules and details should be confirmed directly with the academy."
-                : "Information submitted through enquiry and demo forms is intended to help EMERGIO Education respond to your request. Do not submit sensitive personal information through this website."}
-            </p>
-            <p>
-              For questions, contact <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
-            </p>
-            <p className="form-note">
-              This is a starter policy draft and should be reviewed and approved by the academy before launch.
-            </p>
-          </ScrollReveal>
+          <h2>{terms ? "Website use" : "Your information"}</h2>
+          <p>
+            {terms
+              ? "Website content is provided for general information about EMERGIO Education and its programmes. Programme availability, schedules and details should be confirmed directly with the academy."
+              : "Information submitted through enquiry and demo forms is intended to help EMERGIO Education respond to your request. Do not submit sensitive personal information through this website."}
+          </p>
+          <p>
+            For questions, contact <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+          </p>
+          <p className="form-note">
+            This is a starter policy draft and should be reviewed and approved by the academy before launch.
+          </p>
         </div>
       </section>
     </>
@@ -643,26 +560,15 @@ function Legal({ terms = false }: { terms?: boolean }) {
 }
 
 function NotFound() {
-  const prefersReduced = usePrefersReducedMotion();
-
   return (
     <section className="not-found">
       <div>
-        <ScrollReveal direction="up" distance={20}>
-          <span className="eyebrow eyebrow-green">404 · PAGE NOT FOUND</span>
-          <h1>Looks like this page took a different path.</h1>
-          <p>Let's get you back to discovering EMERGIO.</p>
-          <motion.div
-            whileHover={prefersReduced ? {} : { y: -2 }}
-            whileTap={prefersReduced ? {} : { scale: 0.98 }}
-            style={{ display: "inline-block" }}
-          >
-            <Link className="button button-lime" to="/">
-              <span>Back to home</span>
-              <ArrowRight size={17} />
-            </Link>
-          </motion.div>
-        </ScrollReveal>
+        <span className="eyebrow eyebrow-green">404 · PAGE NOT FOUND</span>
+        <h1>Looks like this page took a different path.</h1>
+        <p>Let's get you back to discovering EMERGIO.</p>
+        <Link className="button button-lime" to="/">
+          Back to home <ArrowRight />
+        </Link>
       </div>
     </section>
   );
@@ -670,53 +576,44 @@ function NotFound() {
 
 export default function App() {
   const location = useLocation();
-  const prefersReduced = usePrefersReducedMotion();
 
   return (
     <>
       <ScrollToTop />
       <Header />
       <main id="main-content">
-        <PageTransition>
-          <Routes location={location} key={location.pathname}>
-            <Route path="/" element={<Home />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/programs" element={<Programs />} />
-            <Route
-              path="/programs/school-tuition"
-              element={<ProgramDetail slug="school-tuition" />}
-            />
-            <Route
-              path="/programs/language-mastery"
-              element={<ProgramDetail slug="language-mastery" />}
-            />
-            <Route
-              path="/programs/stemvision"
-              element={<ProgramDetail slug="stemvision" />}
-            />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/privacy" element={<Legal />} />
-            <Route path="/terms" element={<Legal terms />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </PageTransition>
+        <Routes location={location} key={location.pathname}>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/programs" element={<Programs />} />
+          <Route
+            path="/programs/school-tuition"
+            element={<ProgramDetail slug="school-tuition" />}
+          />
+          <Route
+            path="/programs/language-mastery"
+            element={<ProgramDetail slug="language-mastery" />}
+          />
+          <Route
+            path="/programs/stemvision"
+            element={<ProgramDetail slug="stemvision" />}
+          />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/privacy" element={<Legal />} />
+          <Route path="/terms" element={<Legal terms />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
       </main>
       <Footer />
-
-      <motion.a
+      <a
         className="floating-whatsapp"
         href={waLink}
         target="_blank"
         rel="noreferrer"
         aria-label="Chat with EMERGIO on WhatsApp"
-        whileHover={prefersReduced ? {} : { scale: 1.08 }}
-        whileTap={prefersReduced ? {} : { scale: 0.94 }}
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.4, delay: 0.8 }}
       >
         <MessageCircle />
-      </motion.a>
+      </a>
     </>
   );
 }

@@ -1,8 +1,8 @@
+import { useRef } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import { Instagram, Mail, MessageCircle, Phone } from "lucide-react";
 import { Logo } from "./Header";
-import { StaggerContainer, StaggerItem, usePrefersReducedMotion } from "./motion/MotionUtils";
+import { useGSAP, gsap, isReducedMotion } from "../animations/gsap-config";
 
 const PHONE = "+91 79070 32058";
 const EMAIL = "emergioeducation@gmail.com";
@@ -12,97 +12,75 @@ const waLink = `https://wa.me/917907032058?text=${encodeURIComponent(
 )}`;
 
 export function Footer() {
-  const prefersReduced = usePrefersReducedMotion();
+  const footerRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      if (isReducedMotion() || !footerRef.current) return;
+
+      gsap.from(".footer-grid > div", {
+        scrollTrigger: {
+          trigger: footerRef.current,
+          start: "top 90%",
+          once: true,
+        },
+        opacity: 0,
+        y: 25,
+        duration: 0.65,
+        stagger: 0.1,
+        ease: "power2.out",
+      });
+    },
+    { scope: footerRef }
+  );
 
   return (
-    <footer className="footer">
-      <div className="container">
-        <StaggerContainer stagger={0.1} className="footer-grid">
-          {/* Column 1: Brand & intro */}
-          <StaggerItem direction="up" distance={20}>
-            <Logo light />
-            <p className="footer-intro">
-              Emerge. Educate. Empower. Personalised online learning for school tuition, language mastery and STEM innovation.
-            </p>
-            <div className="socials">
-              <motion.a
-                href={INSTA}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Instagram"
-                whileHover={prefersReduced ? {} : { y: -3, borderColor: "var(--lime)", color: "var(--lime)" }}
-                transition={{ duration: 0.2 }}
-              >
-                <Instagram size={17} />
-              </motion.a>
-              <motion.a
-                href={`mailto:${EMAIL}`}
-                aria-label="Email"
-                whileHover={prefersReduced ? {} : { y: -3, borderColor: "var(--lime)", color: "var(--lime)" }}
-                transition={{ duration: 0.2 }}
-              >
-                <Mail size={17} />
-              </motion.a>
-              <motion.a
-                href={waLink}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="WhatsApp"
-                whileHover={prefersReduced ? {} : { y: -3, borderColor: "var(--lime)", color: "var(--lime)" }}
-                transition={{ duration: 0.2 }}
-              >
-                <MessageCircle size={17} />
-              </motion.a>
-            </div>
-          </StaggerItem>
-
-          {/* Column 2: Explore */}
-          <StaggerItem direction="up" distance={20}>
-            <h4>Explore</h4>
-            <Link to="/about" className="footer-link">
-              About us
-            </Link>
-            <Link to="/programs" className="footer-link">
-              Programmes
-            </Link>
-            <Link to="/contact" className="footer-link">
-              Contact
-            </Link>
-          </StaggerItem>
-
-          {/* Column 3: Programmes */}
-          <StaggerItem direction="up" distance={20}>
-            <h4>Programmes</h4>
-            <Link to="/programs/school-tuition" className="footer-link">
-              School Tuition
-            </Link>
-            <Link to="/programs/language-mastery" className="footer-link">
-              Language Mastery
-            </Link>
-            <Link to="/programs/stemvision" className="footer-link">
-              STEMVision
-            </Link>
-          </StaggerItem>
-
-          {/* Column 4: Get in touch */}
-          <StaggerItem direction="up" distance={20}>
-            <h4>Get in touch</h4>
-            <a href="tel:+917907032058" className="footer-link">
-              <Phone size={15} />
-              <span>{PHONE}</span>
+    <footer className="footer" ref={footerRef}>
+      <div className="container footer-grid">
+        <div>
+          <Logo light />
+          <p className="footer-intro">
+            Emerge. Educate. Empower. Personalised online learning for school tuition, language mastery and STEM innovation.
+          </p>
+          <div className="socials">
+            <a href={INSTA} target="_blank" rel="noreferrer" aria-label="Instagram">
+              <Instagram />
             </a>
-            <a href={`mailto:${EMAIL}`} className="footer-link">
-              <Mail size={15} />
-              <span>{EMAIL}</span>
+            <a href={`mailto:${EMAIL}`} aria-label="Email">
+              <Mail />
             </a>
-            <a href={INSTA} target="_blank" rel="noreferrer" className="footer-link">
-              <Instagram size={15} />
-              <span>@emergio_education</span>
+            <a href={waLink} target="_blank" rel="noreferrer" aria-label="WhatsApp">
+              <MessageCircle />
             </a>
-          </StaggerItem>
-        </StaggerContainer>
+          </div>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <Link to="/about">About us</Link>
+          <Link to="/programs">Programmes</Link>
+          <Link to="/contact">Contact</Link>
+        </div>
+        <div>
+          <h4>Programmes</h4>
+          <Link to="/programs/school-tuition">School Tuition</Link>
+          <Link to="/programs/language-mastery">Language Mastery</Link>
+          <Link to="/programs/stemvision">STEMVision</Link>
+        </div>
+        <div>
+          <h4>Get in touch</h4>
+          <a href="tel:+917907032058">
+            <Phone size={15} />
+            {PHONE}
+          </a>
+          <a href={`mailto:${EMAIL}`}>
+            <Mail size={15} />
+            {EMAIL}
+          </a>
+          <a href={INSTA} target="_blank" rel="noreferrer">
+            <Instagram size={15} /> @emergio_education
+          </a>
+        </div>
       </div>
-
       <div className="container footer-bottom">
         <span>© {new Date().getFullYear()} EMERGIO Education. All rights reserved.</span>
         <div>

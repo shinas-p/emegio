@@ -1,7 +1,7 @@
+import { useRef } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import { ArrowUpRight, CheckCircle2, GraduationCap, Languages, Lightbulb } from "lucide-react";
-import { ScrollReveal, StaggerContainer, StaggerItem, usePrefersReducedMotion } from "./motion/MotionUtils";
+import { useGSAP, gsap, isReducedMotion } from "../animations/gsap-config";
 
 export const programmes = [
   {
@@ -35,67 +35,72 @@ export const programmes = [
 
 export function ProgramCard({ p }: { p: (typeof programmes)[number] }) {
   const Icon = p.icon;
-  const prefersReduced = usePrefersReducedMotion();
-
   return (
-    <motion.article
-      className={`program-card ${p.tone}`}
-      whileHover={
-        prefersReduced
-          ? {}
-          : {
-              y: -6,
-              boxShadow: "0 20px 42px rgba(0, 42, 32, 0.12)",
-              borderColor: "rgba(181, 244, 59, 0.6)",
-            }
-      }
-      transition={{ duration: 0.28, ease: "easeOut" }}
-    >
+    <article className={`program-card ${p.tone}`}>
       <div className="program-top">
-        <motion.span
-          className="program-icon"
-          whileHover={prefersReduced ? {} : { scale: 1.08 }}
-          transition={{ duration: 0.25 }}
-        >
+        <span className="program-icon">
           <Icon size={27} />
-        </motion.span>
+        </span>
         <div>
           <h3>{p.title}</h3>
           <span className="program-tag">{p.subtitle}</span>
         </div>
       </div>
-
       <p>{p.desc}</p>
-
       <ul>
         {p.items.map((i) => (
           <li key={i}>
             <CheckCircle2 size={16} />
-            <span>{i}</span>
+            {i}
           </li>
         ))}
       </ul>
-
       <Link className="text-link" to={`/programs/${p.slug}`}>
-        <span>Explore programme</span>
-        <motion.span
-          className="text-link-arrow"
-          initial={false}
-          whileHover={prefersReduced ? {} : { x: 3, y: -3 }}
-          transition={{ duration: 0.2 }}
-        >
-          <ArrowUpRight size={17} />
-        </motion.span>
+        Explore programme <ArrowUpRight size={17} />
       </Link>
-    </motion.article>
+    </article>
   );
 }
 
 export function ProgramSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      if (isReducedMotion() || !sectionRef.current) return;
+
+      gsap.from(".programmes-section .split-heading", {
+        scrollTrigger: {
+          trigger: ".programmes-section .split-heading",
+          start: "top 85%",
+          once: true,
+        },
+        opacity: 0,
+        y: 25,
+        duration: 0.7,
+        ease: "power2.out",
+      });
+
+      gsap.from(".programmes-section .program-card", {
+        scrollTrigger: {
+          trigger: ".programmes-section .program-grid",
+          start: "top 85%",
+          once: true,
+        },
+        opacity: 0,
+        y: 30,
+        duration: 0.7,
+        stagger: 0.12,
+        ease: "power2.out",
+      });
+    },
+    { scope: sectionRef }
+  );
+
   return (
-    <section className="section programmes-section">
+    <section className="section programmes-section" ref={sectionRef}>
       <div className="container">
-        <ScrollReveal direction="up" distance={20} className="section-heading split-heading">
+        <div className="section-heading split-heading">
           <div>
             <span className="eyebrow eyebrow-green">LEARN YOUR WAY</span>
             <h2>
@@ -107,15 +112,12 @@ export function ProgramSection() {
           <p>
             From essential school learning to language confidence and future-ready skills, find the right path with EMERGIO.
           </p>
-        </ScrollReveal>
-
-        <StaggerContainer stagger={0.12} className="program-grid">
+        </div>
+        <div className="program-grid">
           {programmes.map((p) => (
-            <StaggerItem key={p.slug} direction="up" distance={24}>
-              <ProgramCard p={p} />
-            </StaggerItem>
+            <ProgramCard key={p.slug} p={p} />
           ))}
-        </StaggerContainer>
+        </div>
       </div>
     </section>
   );

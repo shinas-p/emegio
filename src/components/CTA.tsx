@@ -1,7 +1,7 @@
+import { useRef } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { ScrollReveal, usePrefersReducedMotion } from "./motion/MotionUtils";
+import { useGSAP, gsap, isReducedMotion } from "../animations/gsap-config";
 
 interface CTAProps {
   title?: string;
@@ -12,33 +12,38 @@ export function CTA({
   title = "Ready to begin your learning journey?",
   text = "Talk to our team and discover a programme that fits your learning goals.",
 }: CTAProps) {
-  const prefersReduced = usePrefersReducedMotion();
+  const ctaRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      if (isReducedMotion() || !ctaRef.current) return;
+
+      gsap.from(".cta-inner", {
+        scrollTrigger: {
+          trigger: ctaRef.current,
+          start: "top 85%",
+          once: true,
+        },
+        opacity: 0,
+        y: 25,
+        duration: 0.7,
+        ease: "power2.out",
+      });
+    },
+    { scope: ctaRef }
+  );
 
   return (
-    <section className="cta-band">
+    <section className="cta-band" ref={ctaRef}>
       <div className="container cta-inner">
-        <ScrollReveal direction="up" distance={20} className="cta-copy">
+        <div>
           <span className="eyebrow eyebrow-dark">YOUR NEXT STEP STARTS HERE</span>
           <h2>{title}</h2>
           <p>{text}</p>
-        </ScrollReveal>
-
-        <ScrollReveal direction="left" distance={20} delay={0.15}>
-          <motion.div
-            whileHover={prefersReduced ? {} : { y: -2 }}
-            whileTap={prefersReduced ? {} : { scale: 0.98 }}
-          >
-            <Link className="button button-dark cta-button" to="/contact#demo">
-              <span>Book a demo class</span>
-              <motion.span
-                className="btn-icon"
-                whileHover={prefersReduced ? {} : { x: 2, y: -2 }}
-              >
-                <ArrowUpRight size={18} />
-              </motion.span>
-            </Link>
-          </motion.div>
-        </ScrollReveal>
+        </div>
+        <Link className="button button-dark" to="/contact#demo">
+          Book a demo class <ArrowUpRight size={18} />
+        </Link>
       </div>
     </section>
   );
